@@ -713,7 +713,7 @@ namespace CustomUI.Navigation
             if (EventSystem.current == null) return null;
 
             // Update pointer position
-            _pointerEventData.position = Input.mousePosition;
+            _pointerEventData.position = InputUtils.GetSafeMousePosition(_lastMousePosition);
 
             // Raycast to find all UI elements under mouse
             _raycastResults.Clear();
@@ -808,23 +808,25 @@ namespace CustomUI.Navigation
         private void DetectInputMode()
         {
             // Check for keyboard/gamepad input
-            bool keyboardInput = Input.anyKeyDown && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1);
-            
+            bool leftClick = InputUtils.SafeGetMouseButtonDown(0);
+            bool rightClick = InputUtils.SafeGetMouseButtonDown(1);
+            bool keyboardInput = InputUtils.SafeAnyKeyDown() && !leftClick && !rightClick;
+
             // Check for navigation input specifically
-            bool navInput = Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f ||
-                           Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f ||
-                           Input.GetButtonDown("Submit") ||
-                           Input.GetButtonDown("Cancel");
+            bool navInput = Mathf.Abs(InputUtils.SafeGetAxisRaw("Horizontal")) > 0.1f ||
+                            Mathf.Abs(InputUtils.SafeGetAxisRaw("Vertical")) > 0.1f ||
+                            InputUtils.SafeGetSubmitDown() ||
+                            InputUtils.SafeGetCancelDown();
 
             // Check for mouse movement or click
-            bool mouseInput = Input.GetMouseButtonDown(0) || 
-                             Input.GetMouseButtonDown(1) ||
-                             (Input.mousePosition != (Vector3)_lastMousePosition && 
-                              Vector2.Distance(Input.mousePosition, _lastMousePosition) > 5f);
+            Vector2 currentMousePos = InputUtils.GetSafeMousePosition(_lastMousePosition);
+            bool mouseInput = leftClick ||
+                              rightClick ||
+                              Vector2.Distance(currentMousePos, _lastMousePosition) > 5f;
 
             if (mouseInput)
             {
-                _lastMousePosition = Input.mousePosition;
+                _lastMousePosition = currentMousePos;
             }
 
             // Switch to keyboard mode

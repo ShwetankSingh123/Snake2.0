@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-//using Almace.SpeedRacer.UI;
-//using Constant;
 using UnityEngine;
 using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
