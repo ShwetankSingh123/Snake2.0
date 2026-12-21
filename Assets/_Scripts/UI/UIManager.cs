@@ -417,21 +417,24 @@ public class UIManager : MonoBehaviour
     private void ToggleMusic()
     {
         if (AudioManager.Instance == null) return;
-        bool enabled = PlayerPrefs.GetInt(MusicEnabledKey, 1) == 1;
-        // toggle
-        if (enabled)
+
+        bool isCurrentlyMuted = AudioManager.Instance.musicVolume <= 0.001f;
+
+        if (isCurrentlyMuted)
         {
-            // turn off: backup current volume then mute
-            PlayerPrefs.SetFloat(MusicVolumeBackupKey, PlayerPrefs.GetFloat("MusicVolume", AudioManager.Instance.musicVolume));
-            AudioManager.Instance.SetMusicVolume(0f);
-            PlayerPrefs.SetInt(MusicEnabledKey, 0);
+            float restoredVolume = PlayerPrefs.GetFloat(MusicVolumeBackupKey, 0.5f);
+            if (restoredVolume <= 0.001f)
+                restoredVolume = 0.5f;
+
+            AudioManager.Instance.SetMusicVolume(restoredVolume);
         }
         else
         {
-            // turn on: restore default music volume
-            AudioManager.Instance.SetMusicVolume(AudioManager.Instance.musicVolume);
-            PlayerPrefs.SetInt(MusicEnabledKey, 1);
+            PlayerPrefs.SetFloat(MusicVolumeBackupKey, AudioManager.Instance.musicVolume);
+            PlayerPrefs.Save();
+            AudioManager.Instance.SetMusicVolume(0f);
         }
+
         PlayerPrefs.Save();
         RefreshMusicIcon();
     }
@@ -468,14 +471,14 @@ public class UIManager : MonoBehaviour
     {
         timerDuration = timerRemaining = duration;
         timerActive = true;
-        specialTimerFill.transform.parent.gameObject.SetActive(true);
+        SetSpecialTimerVisible(true);
         if (specialTimerFill) { specialTimerFill.fillAmount = 1f; specialTimerFill.color = color; }
     }
 
     public void StopSpecialTimer()
     {
         timerActive = false;
-        specialTimerFill.transform.parent.gameObject.SetActive(false);
+        SetSpecialTimerVisible(false);
     }
 
     #endregion
@@ -496,6 +499,18 @@ public class UIManager : MonoBehaviour
         HideAllPanels();
         specialTimerPanel?.SetActive(false);
         toShow?.SetActive(true);
+    }
+
+    private void SetSpecialTimerVisible(bool visible)
+    {
+        if (specialTimerPanel != null)
+        {
+            specialTimerPanel.SetActive(visible);
+        }
+        else if (specialTimerFill != null && specialTimerFill.transform.parent != null)
+        {
+            specialTimerFill.transform.parent.gameObject.SetActive(visible);
+        }
     }
 
     private void ShowBackground()
