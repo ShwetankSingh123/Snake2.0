@@ -40,133 +40,11 @@ namespace CustomUI.Navigation
 
         #region Input System Compatibility Helpers
 
-        private Vector2 GetSafeMousePosition()
-        {
-            try
-            {
-                return Input.mousePosition;
-            }
-            catch
-            {
-#if ENABLE_INPUT_SYSTEM
-                if (UnityEngine.InputSystem.Mouse.current != null)
-                {
-                    return UnityEngine.InputSystem.Mouse.current.position.ReadValue();
-                }
-#endif
-                return _lastMousePosition;
-            }
-        }
-
-        private bool SafeGetKeyDown(KeyCode kc)
-        {
-            try { return Input.GetKeyDown(kc); }
-            catch
-            {
-#if ENABLE_INPUT_SYSTEM
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (kb == null) return false;
-                switch (kc)
-                {
-                    case KeyCode.Return:
-                    case KeyCode.KeypadEnter:
-                        return kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey?.wasPressedThisFrame == true;
-                    case KeyCode.Space:
-                        return kb.spaceKey.wasPressedThisFrame;
-                    case KeyCode.Escape:
-                        return kb.escapeKey.wasPressedThisFrame;
-                    case KeyCode.Tab:
-                        return kb.tabKey.wasPressedThisFrame;
-                    case KeyCode.LeftArrow:
-                        return kb.leftArrowKey.wasPressedThisFrame;
-                    case KeyCode.RightArrow:
-                        return kb.rightArrowKey.wasPressedThisFrame;
-                    case KeyCode.UpArrow:
-                        return kb.upArrowKey.wasPressedThisFrame;
-                    case KeyCode.DownArrow:
-                        return kb.downArrowKey.wasPressedThisFrame;
-                    case KeyCode.A:
-                        return kb.aKey.wasPressedThisFrame;
-                    case KeyCode.D:
-                        return kb.dKey.wasPressedThisFrame;
-                    case KeyCode.W:
-                        return kb.wKey.wasPressedThisFrame;
-                    case KeyCode.S:
-                        return kb.sKey.wasPressedThisFrame;
-                    default:
-                        break;
-                }
-#endif
-                return false;
-            }
-        }
-
-        private bool SafeGetKey(KeyCode kc)
-        {
-            try { return Input.GetKey(kc); }
-            catch
-            {
-#if ENABLE_INPUT_SYSTEM
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (kb == null) return false;
-                switch (kc)
-                {
-                    case KeyCode.LeftArrow:
-                        return kb.leftArrowKey.isPressed;
-                    case KeyCode.RightArrow:
-                        return kb.rightArrowKey.isPressed;
-                    case KeyCode.UpArrow:
-                        return kb.upArrowKey.isPressed;
-                    case KeyCode.DownArrow:
-                        return kb.downArrowKey.isPressed;
-                    case KeyCode.A:
-                        return kb.aKey.isPressed;
-                    case KeyCode.D:
-                        return kb.dKey.isPressed;
-                    case KeyCode.W:
-                        return kb.wKey.isPressed;
-                    case KeyCode.S:
-                        return kb.sKey.isPressed;
-                    default:
-                        break;
-                }
-#endif
-                return false;
-            }
-        }
-
-        private float SafeGetAxis(string axisName)
-        {
-            try { return Input.GetAxis(axisName); }
-            catch
-            {
-#if ENABLE_INPUT_SYSTEM
-                // Attempt to approximate using gamepad left stick if available
-                var gp = UnityEngine.InputSystem.Gamepad.current;
-                if (gp != null)
-                {
-                    var v = gp.leftStick.ReadValue();
-                    if (axisName == _horizontalAxis) return v.x;
-                    if (axisName == _verticalAxis) return v.y;
-                }
-#endif
-                return 0f;
-            }
-        }
-
-        private bool SafeGetButtonDown(string buttonName)
-        {
-            try { return Input.GetButtonDown(buttonName); }
-            catch
-            {
-#if ENABLE_INPUT_SYSTEM
-                // No generic mapping for named buttons in new Input System here - return false
-                return false;
-#else
-                return false;
-#endif
-            }
-        }
+        private Vector2 GetSafeMousePosition() => InputUtils.GetSafeMousePosition(_lastMousePosition);
+        private bool SafeGetKeyDown(KeyCode kc) => InputUtils.SafeGetKeyDown(kc);
+        private bool SafeGetKey(KeyCode kc) => InputUtils.SafeGetKey(kc);
+        private float SafeGetAxis(string axisName) => InputUtils.SafeGetAxisRaw(axisName, _horizontalAxis, _verticalAxis);
+        private bool SafeGetButtonDown(string buttonName) => InputUtils.SafeGetButtonDown(buttonName);
 
         #endregion
 
@@ -461,19 +339,8 @@ namespace CustomUI.Navigation
         /// </summary>
         private Vector2 GetNavigationInput()
         {
-            float horizontal = 0f;
-            float vertical = 0f;
-
-            // Try legacy input axes
-            try
-            {
-                horizontal = Input.GetAxisRaw(_horizontalAxis);
-                vertical = Input.GetAxisRaw(_verticalAxis);
-            }
-            catch
-            {
-                // Axis not defined, use direct key checks
-            }
+            float horizontal = InputUtils.SafeGetAxisRaw(_horizontalAxis, _horizontalAxis, _verticalAxis);
+            float vertical = InputUtils.SafeGetAxisRaw(_verticalAxis, _horizontalAxis, _verticalAxis);
 
             // Direct key checks for WASD/Arrows (works regardless of axis setup)
             if (Mathf.Approximately(horizontal, 0f))
