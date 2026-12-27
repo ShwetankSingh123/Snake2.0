@@ -10007,7 +10007,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SnakeController
   moveRate: 0.2
-  cellSize: 1
   bodyPrefab: {fileID: 5688763060221860621, guid: 10c45783603ba0e4a954539b8d35f37e, type: 3}
   minMoveRate: 0.05
   speedScoreStep: 10

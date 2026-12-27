@@ -14,12 +14,6 @@ public class GameManager : MonoBehaviour
     public ScoreManager scoreManager;
     public UIManager uiManager;
 
-    [Header("Difficulty Speed Profiles (moveRate)")]
-    [SerializeField] private float easySpeed    = 0.28f;
-    [SerializeField] private float normalSpeed  = 0.20f;
-    [SerializeField] private float hardSpeed    = 0.14f;
-    [SerializeField] private float extremeSpeed = 0.08f;
-
     public GameState CurrentState { get; private set; }
     public Difficulty CurrentDifficulty { get; private set; } = Difficulty.Normal;
     public DifficultySettings CurrentDifficultySettings { get; private set; }
@@ -161,6 +155,7 @@ public class GameManager : MonoBehaviour
         var data = new SnakeSaveData
         {
             score         = scoreManager.CurrentScore,
+            difficultyIndex = (int)CurrentDifficulty,
             headPosition  = snake.GridPosition,
             direction     = snake.MoveDirection,
             bodyPositions = new List<Vector2Int>(snake.BodyPositions),
@@ -173,6 +168,7 @@ public class GameManager : MonoBehaviour
     {
         if (!SaveSystem.SaveExists("snake_save")) return;
         var data = SaveSystem.Load<SnakeSaveData>("snake_save");
+        SetDifficulty((Difficulty)data.difficultyIndex);
         scoreManager?.SetScore(data.score);
         snake?.RestoreState(data.headPosition, data.direction, data.bodyPositions);
         spawner?.RestoreFood(data.foodPosition);

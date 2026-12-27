@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 public class SnakeSaveData
 {
     public int score;
+    public int difficultyIndex;
     public Vector2Int headPosition;
     public Vector2Int direction;
     public List<Vector2Int> bodyPositions;
@@ -18,7 +19,6 @@ public class SnakeController : MonoBehaviour
 {
     [Header("Snake Settings")]
     public float moveRate = 0.2f;
-    public int cellSize = 3;
     public Transform bodyPrefab;
 
     [Header("Speed Scaling")]
@@ -44,8 +44,12 @@ public class SnakeController : MonoBehaviour
     [HideInInspector] public bool hasShield = false;
     private Coroutine shieldCoroutine = null;
 
+    private float baseMoveRate = 0.15f;     // set from difficulty / Inspector
+    private float speedMultiplier = 1f;     // 0.5f = Speed, 1.8f = Slow, 1.0f = normal
+    private Coroutine speedEffectCoroutine;
+
     private float moveTimer;
-    public float baseMoveRate;
+    //public float baseMoveRate;
     private List<Transform> snakeBody = new List<Transform>();
     private SnakeControls controls;
     private Vector3 lastTailPrevWorldPos;
@@ -71,6 +75,8 @@ public class SnakeController : MonoBehaviour
             return positions;
         }
     }
+
+    private float CellSize => Board.Instance != null ? Board.Instance.cellSize : 1f;
 
     void Awake()
     {
@@ -140,8 +146,34 @@ public class SnakeController : MonoBehaviour
 
     public void ScaleSpeedWithScore(int score)
     {
-        float newRate = baseMoveRate - (score / speedScoreStep) * speedDecrement;
-        moveRate = Mathf.Max(newRate, minMoveRate);
+        RecalculateMoveRate();
+    }
+
+    private void RecalculateMoveRate()
+    {
+        int score = ScoreManager.Instance != null ? ScoreManager.Instance.CurrentScore : 0;
+        float scaledBase = Mathf.Max(minMoveRate, baseMoveRate - (score / speedScoreStep) * speedDecrement);
+        moveRate = Mathf.Max(0.025f, scaledBase * speedMultiplier);
+    }
+
+    private void StartSpeedEffect(float multiplier, float duration)
+    {
+        if (speedEffectCoroutine != null)
+            StopCoroutine(speedEffectCoroutine);
+
+        speedEffectCoroutine = StartCoroutine(SpeedEffectRoutine(multiplier, duration));
+    }
+
+    private System.Collections.IEnumerator SpeedEffectRoutine(float multiplier, float duration)
+    {
+        speedMultiplier = multiplier;
+        RecalculateMoveRate();
+
+        yield return new WaitForSeconds(duration);
+
+        speedMultiplier = 1f;
+        RecalculateMoveRate();
+        speedEffectCoroutine = null;
     }
 
     // Called by GameManager to apply difficulty settings
@@ -149,7 +181,13 @@ public class SnakeController : MonoBehaviour
     {
         if (settings == null) return;
         baseMoveRate = settings.snakeMoveRate;
-        moveRate = baseMoveRate;
+        if (speedEffectCoroutine != null)
+        {
+            StopCoroutine(speedEffectCoroutine);
+            speedEffectCoroutine = null;
+        }
+        speedMultiplier = 1f;
+        RecalculateMoveRate();
     }
 
     private void DetectSwipe(Vector2 start, Vector2 end)
@@ -254,6 +292,15 @@ public class SnakeController : MonoBehaviour
             Debug.Log($"[Snake] Food component: {food}, ScoreManager={ScoreManager.Instance}, GameManager={GameManager.Instance}");
             if (food != null)
             {
+                if (food.type == FoodType.Bomb)
+                {
+                    Vector3 bombPos = other.transform.position;
+                    if (FoodVFX.Instance != null) FoodVFX.Instance.PlayEat(FoodType.Bomb, bombPos);
+                    Destroy(other.gameObject);
+                    HandleDeathHit(); // respects shield; otherwise calls GameManager.Instance?.GameOver()
+                    return;
+                }
+
                 Debug.Log($"[Snake] Ate food: {food.type}, score={food.GetScore()}");
                 int score = food.GetScore();
                 ScoreManager.Instance.AddScore(score);
@@ -306,18 +353,15 @@ public class SnakeController : MonoBehaviour
             case FoodType.Golden:
                 for (int i = 0; i < food.GetGrowth(); i++) Grow();
                 break;
-            case FoodType.Bomb:
-                GameManager.Instance.GameOver();
-                break;
             case FoodType.Shrink:
                 for (int i = 0; i < -food.GetGrowth(); i++) Shrink();
                 break;
             case FoodType.Speed:
-                StartCoroutine(SpeedBoost(settings != null ? Mathf.Max(1f, settings.specialFoodLifetime * 0.8f) : 5f));
+                StartSpeedEffect(0.5f, settings != null ? Mathf.Max(1f, settings.specialFoodLifetime * 0.8f) : 5f);
                 Grow();
                 break;
             case FoodType.Slow:
-                StartCoroutine(SlowEffect(settings != null ? Mathf.Max(1f, settings.specialFoodLifetime * 0.8f) : 5f));
+                StartSpeedEffect(1.8f, settings != null ? Mathf.Max(1f, settings.specialFoodLifetime * 0.8f) : 5f);
                 Grow();
                 break;
             case FoodType.Ghost:
@@ -356,22 +400,6 @@ public class SnakeController : MonoBehaviour
             Destroy(snakeBody[snakeBody.Count - 1].gameObject);
             snakeBody.RemoveAt(snakeBody.Count - 1);
         }
-    }
-
-    private IEnumerator SpeedBoost(float duration)
-    {
-        float original = moveRate;
-        moveRate = Mathf.Max(moveRate * 0.5f, minMoveRate);
-        yield return new WaitForSeconds(duration);
-        moveRate = original;
-    }
-
-    private IEnumerator SlowEffect(float duration)
-    {
-        float original = moveRate;
-        moveRate = moveRate * 1.8f;
-        yield return new WaitForSeconds(duration);
-        moveRate = original;
     }
 
     private IEnumerator GhostMode(float duration)
@@ -433,15 +461,32 @@ public class SnakeController : MonoBehaviour
         isGhost = false;
         hasShield = false;
 
-        moveRate = baseMoveRate;
+        if (speedEffectCoroutine != null)
+        {
+            StopCoroutine(speedEffectCoroutine);
+            speedEffectCoroutine = null;
+        }
+        speedMultiplier = 1f;
+        RecalculateMoveRate();
 
         lastTailPrevWorldPos = transform.position;
 
         UpdateSnakeVisuals();
     }
 
-    public Vector3 GridToWorld(Vector2Int gp) => new Vector3(gp.x * cellSize, gp.y * cellSize, 0f);
-    public Vector2Int WorldToGrid(Vector3 wp) => new Vector2Int(Mathf.RoundToInt(wp.x / cellSize), Mathf.RoundToInt(wp.y / cellSize));
+    public Vector3 GridToWorld(Vector2Int gridPos)
+    {
+        return new Vector3(gridPos.x * CellSize, gridPos.y * CellSize, 0f);
+    }
+
+    public Vector2Int WorldToGrid(Vector3 worldPos)
+    {
+        return new Vector2Int(
+            Mathf.RoundToInt(worldPos.x / CellSize),
+            Mathf.RoundToInt(worldPos.y / CellSize)
+        );
+    }
+
     public IEnumerable<Vector2Int> OccupiedCells()
     {
         yield return gridPosition;
