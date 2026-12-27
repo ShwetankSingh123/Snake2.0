@@ -69,15 +69,20 @@ public class GameManager : MonoBehaviour
         uiManager?.HidePausePanel();
         uiManager?.ShowGameplayUI();
 
-        PlayerPrefs.SetInt("HasSave", 1);
-        PlayerPrefs.Save();
+        //PlayerPrefs.SetInt("HasSave", 1);
+        //PlayerPrefs.Save();
 
         AudioManager.Instance?.PlayGameMusic();
     }
 
     public void ContinueGame()
     {
-        if (PlayerPrefs.GetInt("HasSave", 0) != 1) return;
+        if (PlayerPrefs.GetInt("HasSave", 0) != 1 || !SaveSystem.SaveExists("snake_save"))
+        {
+            PlayerPrefs.SetInt("HasSave", 0);
+            PlayerPrefs.Save();
+            return;
+        }
 
         CurrentState = GameState.Playing;
         Time.timeScale = 1f;
@@ -162,6 +167,9 @@ public class GameManager : MonoBehaviour
             foodPosition  = spawner.CurrentFoodGridPosition,
         };
         SaveSystem.Save(data, "snake_save");
+
+        PlayerPrefs.SetInt("HasSave", 1);
+        PlayerPrefs.Save();
     }
 
     public void LoadGame()
