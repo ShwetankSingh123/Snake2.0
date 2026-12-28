@@ -416,9 +416,13 @@ public class UIManager : MonoBehaviour
 
     private void ToggleMusic()
     {
+        Debug.Log("Toggling music");
         if (AudioManager.Instance == null) return;
 
+        Debug.Log($"Current music enabled: {AudioManager.Instance}");
+
         bool isCurrentlyMuted = AudioManager.Instance.musicVolume <= 0.001f;
+        Debug.Log($"ToggleMusic: Currently muted? {isCurrentlyMuted}");
 
         if (isCurrentlyMuted)
         {
@@ -427,12 +431,14 @@ public class UIManager : MonoBehaviour
                 restoredVolume = 0.5f;
 
             AudioManager.Instance.SetMusicVolume(restoredVolume);
+            PlayerPrefs.SetInt(MusicEnabledKey, 1);
         }
         else
         {
             PlayerPrefs.SetFloat(MusicVolumeBackupKey, AudioManager.Instance.musicVolume);
             PlayerPrefs.Save();
             AudioManager.Instance.SetMusicVolume(0f);
+            PlayerPrefs.SetInt(MusicEnabledKey, 0);
         }
 
         PlayerPrefs.Save();

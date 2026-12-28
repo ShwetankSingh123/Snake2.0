@@ -2683,10 +2683,18 @@ MonoBehaviour:
   goldenEatVFX: {fileID: 7865812133928414440, guid: a21d640e3e036e641892ef5f3cddcfd2, type: 3}
   bombEatVFX: {fileID: 4712867498991730421, guid: 40ba5bf7c0970de46bdbb840cc8e29cd, type: 3}
   shrinkEatVFX: {fileID: 9134422807365398434, guid: 52bbf8314c762c342ac25c9b91e045d1, type: 3}
+  speedEatVFX: {fileID: 0}
+  slowEatVFX: {fileID: 0}
+  ghostEatVFX: {fileID: 0}
+  shieldEatVFX: {fileID: 0}
   normalSpawnVFX: {fileID: 7523611670142067058, guid: d4a8ca4e82c4ba9439fdb20c7aff7ca7, type: 3}
   goldenSpawnVFX: {fileID: 1165153520159698638, guid: 83de3a742a16d0b49be68d59f642f137, type: 3}
   bombSpawnVFX: {fileID: 1210928118485094621, guid: 9388eae5d158ff8449804922dafb6353, type: 3}
   shrinkSpawnVFX: {fileID: 6616060098756047541, guid: 0692a79f3b0dd844795f59e0d2879dcc, type: 3}
+  speedSpawnVFX: {fileID: 0}
+  slowSpawnVFX: {fileID: 0}
+  ghostSpawnVFX: {fileID: 0}
+  shieldSpawnVFX: {fileID: 0}
 --- !u!4 &443212547
 Transform:
   m_ObjectHideFlags: 0
@@ -4512,6 +4520,61 @@ MonoBehaviour:
   _showOnMouseHover: 1
   _onlyShowInKeyboardMode: 1
   _easeType: 6
+--- !u!1 &987888654
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 987888656}
+  - component: {fileID: 987888655}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &987888655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987888654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd59767e357fc5146a74b047aeec900d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  musicSource: {fileID: 0}
+  menuMusic: {fileID: 0}
+  gameMusic: {fileID: 0}
+  sfxSource: {fileID: 0}
+  eatSound: {fileID: 0}
+  deathSound: {fileID: 0}
+  shieldBreakSound: {fileID: 0}
+  comboSound: {fileID: 0}
+  uiClickSound: {fileID: 0}
+  musicVolume: 0.5
+  sfxVolume: 1
+--- !u!4 &987888656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987888654}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1002794797
 GameObject:
   m_ObjectHideFlags: 0
@@ -7414,10 +7477,6 @@ MonoBehaviour:
   spawner: {fileID: 1389298448}
   scoreManager: {fileID: 1506501134}
   uiManager: {fileID: 1506501135}
-  easySpeed: 0.28
-  normalSpeed: 0.2
-  hardSpeed: 0.14
-  extremeSpeed: 0.08
 --- !u!1 &1431694709
 GameObject:
   m_ObjectHideFlags: 0
@@ -10021,7 +10080,6 @@ MonoBehaviour:
   gridMoveDir: {x: 1, y: 0}
   isGhost: 0
   hasShield: 0
-  baseMoveRate: 0
   minSwipeDistance: 50
 --- !u!212 &1802715225
 SpriteRenderer:
@@ -11838,3 +11896,4 @@ SceneRoots:
   - {fileID: 643696050}
   - {fileID: 443212547}
   - {fileID: 820801503}
+  - {fileID: 987888656}
