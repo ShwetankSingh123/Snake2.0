@@ -63,7 +63,11 @@ public class EffectsManager : MonoBehaviour
     {
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(duration);
-        Time.timeScale = 1f;
+
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState == GameState.Playing)
+        {
+            Time.timeScale = 1f;
+        }
     }
 
     // ─── Time Slow ────────────────────────────────────────────────
@@ -76,6 +80,10 @@ public class EffectsManager : MonoBehaviour
     {
         Time.timeScale = scale;
         yield return new WaitForSecondsRealtime(duration);
-        Time.timeScale = 1f;
+
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState == GameState.Playing)
+        {
+            Time.timeScale = 1f;
+        }
     }
 }
