@@ -65,6 +65,16 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip, sfxVolume);
     }
 
+    private void PlayUINavigationSound()
+    {
+        PlaySFX(uiClickSound);
+    }
+
+    private void PlayUIButtonSound()
+    {
+        PlaySFX(uiClickSound);
+    }
+
     public void SetMusicVolume(float v)
     {
         musicVolume = v;
